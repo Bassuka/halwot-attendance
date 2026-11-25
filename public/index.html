@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Halwot Emmanuel United Church – Teenage Attendance</title>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1f2937;--mute:#6b7280;--line:#e5e1d8;--brand:#1f4e79;--brand2:#2f6fa8;--ok:#16794c;--okbg:#e3f4ea;--bad:#b42318;--badbg:#fdecea;--warn:#92600a;--warnbg:#fff4d6}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--brand);color:#fff;padding:14px 16px;display:flex;align-items:center;gap:12px}
+header div{flex:1}
+header h1{margin:0;font-size:1.15rem}
+header p{margin:2px 0 0;font-size:.85rem;opacity:.85}
+header button{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:8px;padding:6px 12px;font:inherit;cursor:pointer}
+nav{display:flex;gap:4px;background:#fff;border-bottom:1px solid var(--line);padding:0 8px;position:sticky;top:0;z-index:5;overflow-x:auto}
+nav button{border:0;background:none;padding:13px 16px;font:inherit;font-weight:600;color:var(--mute);cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+nav button.on{color:var(--brand);border-bottom-color:var(--brand)}
+main{max-width:980px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+h2{margin:0 0 12px;font-size:1.05rem}
+label{display:block;font-size:.8rem;font-weight:600;color:var(--mute);margin:0 0 4px}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid #cfc9bc;border-radius:8px;font:inherit;background:#fff;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--brand2);outline-offset:0;border-color:var(--brand2)}
+button.b{padding:10px 16px;border:0;border-radius:8px;background:var(--brand);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+button.b:hover{background:var(--brand2)}
+button.b:disabled{opacity:.5;cursor:not-allowed}
+button.b.sec{background:#fff;color:var(--brand);border:1px solid var(--brand)}
+button.b.red{background:#fff;color:var(--bad);border:1px solid #e7b5b0}
+button.b.sm{padding:6px 11px;font-size:.85rem}
+button.tick{background:var(--ok)}button.tick:hover{background:#0f6040}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+.row>.f{flex:1 1 160px}
+.grid4{display:grid;grid-template-columns:2fr 1.3fr .6fr 2fr;gap:12px}
+@media(max-width:700px){.grid4{grid-template-columns:1fr 1fr}}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:.75rem;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
+.tw{overflow-x:auto}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:.78rem;font-weight:700}
+.pill.ok{background:var(--okbg);color:var(--ok)}.pill.bad{background:var(--badbg);color:var(--bad)}.pill.up{background:var(--warnbg);color:var(--warn)}
+.mute{color:var(--mute);font-size:.85rem}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.stat{background:var(--bg);border-radius:10px;padding:8px 14px}
+.stat b{font-size:1.3rem;display:block}
+.sub{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.sub button{padding:7px 13px;border:1px solid var(--line);background:#fff;border-radius:99px;font:inherit;cursor:pointer}
+.sub button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111827;color:#fff;padding:11px 18px;border-radius:10px;opacity:0;pointer-events:none;transition:.2s;z-index:20;max-width:90vw}
+#toast.show{opacity:1}#toast.err{background:var(--bad)}
+.hide{display:none!important}
+.empty{padding:24px;text-align:center;color:var(--mute)}
+.warn{background:var(--warnbg);color:var(--warn);padding:8px 12px;border-radius:8px;font-size:.88rem;margin-top:8px}
+#gate{max-width:420px;margin:40px auto;padding:0 16px}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Halwot Emmanuel United Church – Teenage</h1><p>Weekly Sunday Attendance</p></div>
+  <button id="logout" class="hide">Logout</button>
+</header>
+
+<!-- ============ LOGIN GATE ============ -->
+<div id="gate" class="hide">
+  <div class="card">
+    <h2 id="g-title">Login</h2>
+    <p class="mute" id="g-note"></p>
+    <label id="g-label">Admin password or helper PIN</label><input type="password" id="g-pw" autocomplete="current-password">
+    <div id="g-pw2wrap" class="hide" style="margin-top:10px"><label>Confirm password</label><input type="password" id="g-pw2" autocomplete="new-password"></div>
+    <p style="margin:14px 0 0"><button class="b" id="g-go">Login</button></p>
+  </div>
+</div>
+
+<div id="app" class="hide">
+<nav id="nav">
+  <button data-t="att" class="on">✔ Attendance</button>
+  <button data-t="search">🔎 Search</button>
+  <button data-t="admin" id="nav-admin" class="hide">🔒 Admin</button>
+</nav>
+<main>
+
+<!-- ============ ATTENDANCE ============ -->
+<section id="t-att">
+  <div class="card">
+    <div class="row">
+      <div class="f"><label>Sunday / session</label><select id="a-sess"></select></div>
+      <div class="f" style="flex:2"><label>Find by name or phone number</label><input id="a-q" placeholder="Type a name or phone…" autocomplete="off"></div>
+    </div>
+    <div class="stats"><div class="stat"><b id="a-pres">0</b>Present</div><div class="stat"><b id="a-tot">0</b>Total teens</div><div class="stat"><span id="a-sinfo" class="mute"></span></div></div>
+    <div id="a-empty" class="empty hide">No session yet. An admin needs to create the Sunday schedule first (Admin → Schedule).</div>
+    <div class="tw"><table id="a-table"><thead><tr><th>Name</th><th>Phone</th><th>Age</th><th>Status / time</th><th></th></tr></thead><tbody></tbody></table></div>
+  </div>
+</section>
+
+<!-- ============ SEARCH ============ -->
+<section id="t-search" class="hide">
+  <div class="card">
+    <h2>Search a teen’s attendance</h2>
+    <div class="row"><div class="f"><label>Name or phone number</label><input id="s-q" placeholder="e.g. Hanna or 0911…" autocomplete="off"></div></div>
+  </div>
+  <div id="s-out"></div>
+</section>
+
+<!-- ============ ADMIN ============ -->
+<section id="t-admin" class="hide">
+  <div class="sub" id="ad-sub">
+    <button data-s="students" class="on">Students</button>
+    <button data-s="sched">Schedule</button>
+    <button data-s="export">Export CSV</button>
+    <button data-s="settings">Passwords</button>
+  </div>
+
+  <div id="s-students">
+    <div class="card">
+      <h2 id="st-title">Add a teen</h2>
+      <div class="grid4">
+        <div><label>Name *</label><input id="st-name"></div>
+        <div><label>Phone</label><input id="st-phone" inputmode="tel"></div>
+        <div><label>Age</label><input id="st-age" type="number" min="1" max="120"></div>
+        <div><label>Remarks</label><input id="st-rem" placeholder="Optional notes"></div>
+      </div>
+      <p style="margin:14px 0 0" class="row">
+        <button class="b" id="st-save">Save</button>
+        <button class="b sec hide" id="st-cancel">Cancel edit</button>
+      </p>
+    </div>
+    <div class="card">
+      <div class="row" style="margin-bottom:8px"><div class="f"><label>Filter</label><input id="st-filter" placeholder="Filter list…"></div></div>
+      <div class="tw"><table id="st-table"><thead><tr><th>Name</th><th>Phone</th><th>Age</th><th>Remarks</th><th></th></tr></thead><tbody></tbody></table></div>
+    </div>
+  </div>
+
+  <div id="s-sched" class="hide">
+    <div class="card">
+      <h2 id="sc-title">Add one session</h2>
+      <div class="row">
+        <div class="f"><label>Date</label><input type="date" id="sc-date"></div>
+        <div class="f"><label>Start time</label><input type="time" id="sc-time" value="09:00"></div>
+        <div class="f" style="flex:2"><label>Title / note (optional)</label><input id="sc-title-in" placeholder="e.g. Teens Bible study"></div>
+      </div>
+      <div id="sc-warn" class="warn hide">This date is not a Sunday. You can still save it.</div>
+      <p style="margin:14px 0 0" class="row">
+        <button class="b" id="sc-save">Save session</button>
+        <button class="b sec hide" id="sc-cancel">Cancel edit</button>
+      </p>
+    </div>
+    <div class="card">
+      <h2>Create many weekly sessions at once</h2>
+      <div class="row">
+        <div class="f"><label>First date</label><input type="date" id="g-date"></div>
+        <div class="f"><label>Number of weeks</label><input type="number" id="g-weeks" value="12" min="1" max="104"></div>
+        <div class="f"><label>Start time</label><input type="time" id="g-time" value="09:00"></div>
+        <div class="f"><button class="b sec" id="g-gen">Generate</button></div>
+      </div>
+      <p class="mute">Creates one session every 7 days from the first date. Dates that already exist are skipped.</p>
+    </div>
+    <div class="card"><div class="tw"><table id="sc-table"><thead><tr><th>Date</th><th>Time</th><th>Title</th><th>Present</th><th></th></tr></thead><tbody></tbody></table></div></div>
+  </div>
+
+  <div id="s-export" class="hide">
+    <div class="card">
+      <h2>Export to CSV</h2>
+      <p class="mute">Files open in Excel or Google Sheets and download to this device.</p>
+      <p class="row">
+        <button class="b" data-x="log">Attendance log (with timestamps)</button>
+        <button class="b sec" data-x="summary">Weekly grid (all Sundays)</button>
+        <button class="b sec" data-x="students">Student list</button>
+      </p>
+      <div class="row" style="margin-top:10px"><div class="f"><label>One Sunday only</label><select id="x-sess"></select></div><div><button class="b sec" id="x-one">Export this Sunday</button></div></div>
+    </div>
+  </div>
+
+  <div id="s-settings" class="hide">
+    <div class="card" style="max-width:460px">
+      <h2>Helper PIN</h2>
+      <p class="mute">Helpers who only tick attendance and search use this PIN instead of the admin password. They cannot add, edit, delete or export. Leave empty and save to turn helper access off.</p>
+      <label>Helper PIN (6+ characters)</label><input type="text" id="pin-in" autocomplete="off">
+      <p style="margin:14px 0 0"><button class="b" id="pin-save">Save PIN</button> <span class="mute" id="pin-state"></span></p>
+    </div>
+    <div class="card" style="max-width:460px">
+      <h2>Change admin password</h2>
+      <label>Current password</label><input type="password" id="pw-old" autocomplete="current-password">
+      <div style="margin-top:10px"><label>New password (8+ characters)</label><input type="password" id="pw-new" autocomplete="new-password"></div>
+      <p style="margin:14px 0 0"><button class="b" id="pw-save">Change password</button></p>
+    </div>
+  </div>
+</section>
+</main>
+</div>
+<div id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let token=sessionStorage.getItem('tok')||'', role=null, hasPw=true;
+let students=[], sessions=[], marks={};
+let editStu=null, editSes=null;
+const isAdmin=()=>role==='admin';
+
+function toast(m,err){const t=$('#toast');t.textContent=m;t.className='show'+(err?' err':'');clearTimeout(toast.h);toast.h=setTimeout(()=>t.className='',2800)}
+function setToken(t){token=t;sessionStorage.setItem('tok',t)}
+async function api(path,method='GET',body){
+  const r=await fetch('/api/'+path,{method,headers:{'Content-Type':'application/json','X-Token':token},body:body?JSON.stringify(body):undefined});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok){ if(r.status===401&&token){logoutLocal();toast('Session expired – please login again',true)} throw new Error(d.error||'Error');}
+  return d;
+}
+async function download(url){
+  const r=await fetch('/api/'+url,{headers:{'X-Token':token}});
+  if(!r.ok){toast('Export failed – login again',true);return}
+  const cd=r.headers.get('Content-Disposition')||'';const name=(cd.match(/filename="(.+?)"/)||[])[1]||'export.csv';
+  const a=document.createElement('a');a.href=URL.createObjectURL(await r.blob());a.download=name;document.body.appendChild(a);a.click();a.remove();
+}
+const fmtDate=d=>{const x=new Date(d+'T00:00:00');return isNaN(x)?d:x.toLocaleDateString(undefined,{weekday:'short',year:'numeric',month:'short',day:'numeric'})};
+const fmtTs=t=>t?t.replace(' ',' · '):'';
+const sessLabel=s=>fmtDate(s.date)+(s.time?' '+s.time:'')+(s.title?' – '+s.title:'');
+const debounce=(f,ms=250)=>{let h;return(...a)=>{clearTimeout(h);h=setTimeout(()=>f(...a),ms)}};
+
+/* ---------- login gate ---------- */
+async function boot(){
+  let st={has_password:true,role:null};
+  try{st=await api('status')}catch{}
+  hasPw=st.has_password;role=st.role;
+  const loggedIn=!!role;
+  $('#gate').classList.toggle('hide',loggedIn);$('#app').classList.toggle('hide',!loggedIn);$('#logout').classList.toggle('hide',!loggedIn);
+  if(!loggedIn){
+    $('#g-title').textContent=hasPw?'Login':'First-time setup: create admin password';
+    $('#g-note').textContent=hasPw?'Enter the admin password, or the helper PIN if you only tick attendance.':'Choose a strong password (8+ characters). Only the admin should know it.';
+    $('#g-label').textContent=hasPw?'Admin password or helper PIN':'New admin password';
+    $('#g-pw2wrap').classList.toggle('hide',hasPw);$('#g-go').textContent=hasPw?'Login':'Create password';$('#g-pw').value='';$('#g-pw2').value='';
+    return;
+  }
+  $('#nav-admin').classList.toggle('hide',!isAdmin());
+  if(!isAdmin()&&!$('#t-admin').classList.contains('hide'))$('#nav button[data-t=att]').click();
+  loadAtt();
+}
+function logoutLocal(){token='';sessionStorage.removeItem('tok');role=null;boot()}
+$('#logout').onclick=async()=>{logoutLocal()};
+$('#g-go').onclick=async()=>{
+  try{
+    const pw=$('#g-pw').value;
+    if(!hasPw&&pw!==$('#g-pw2').value)return toast('Passwords do not match',true);
+    const r=await api(hasPw?'login':'setup','POST',{password:pw});
+    setToken(r.token);await boot();
+  }catch(e){toast(e.message,true)}
+};
+$('#g-pw').onkeydown=e=>{if(e.key==='Enter')$('#g-go').click()};
+$('#g-pw2').onkeydown=e=>{if(e.key==='Enter')$('#g-go').click()};
+
+/* ---------- tabs ---------- */
+$('#nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  $$('#nav button').forEach(x=>x.classList.toggle('on',x===b));
+  ['att','search','admin'].forEach(t=>$('#t-'+t).classList.toggle('hide',t!==b.dataset.t));
+  if(b.dataset.t==='att')loadAtt(); if(b.dataset.t==='admin')loadAdmin(); if(b.dataset.t==='search')$('#s-q').focus();
+};
+
+/* ---------- attendance ---------- */
+function pickDefaultSession(){
+  if(!sessions.length)return null;
+  const today=new Date().toLocaleDateString('en-CA');
+  const asc=[...sessions].sort((a,b)=>a.date.localeCompare(b.date));
+  return (asc.find(s=>s.date===today)||asc.find(s=>s.date>today)||asc[asc.length-1]).id;
+}
+async function loadBase(){
+  [students,sessions]=await Promise.all([api('students'),api('sessions')]);
+  const cur=$('#a-sess').value;
+  const opts=sessions.map(s=>`<option value="${s.id}">${esc(sessLabel(s))}</option>`).join('');
+  $('#a-sess').innerHTML=opts; $('#x-sess').innerHTML=opts;
+  $('#a-sess').value=(cur&&sessions.some(s=>s.id==cur))?cur:(pickDefaultSession()??'');
+}
+async function loadAtt(){ try{ await loadBase(); await loadMarks(); }catch(e){toast(e.message,true)} }
+async function loadMarks(){
+  const sid=$('#a-sess').value; marks={};
+  $('#a-empty').classList.toggle('hide',!!sessions.length);
+  if(sid){(await api('attendance?session_id='+sid)).forEach(a=>marks[a.student_id]=a)}
+  renderAtt();
+}
+function renderAtt(){
+  const q=$('#a-q').value.trim().toLowerCase(), dq=q.replace(/\D/g,'');
+  const list=students.filter(s=>!q||s.name.toLowerCase().includes(q)||(dq&&(s.phone||'').replace(/\D/g,'').includes(dq)));
+  $('#a-pres').textContent=Object.keys(marks).length; $('#a-tot').textContent=students.length;
+  const se=sessions.find(s=>s.id==$('#a-sess').value);
+  $('#a-sinfo').textContent=se?'Session: '+fmtDate(se.date)+(se.time?' at '+se.time:''):'';
+  $('#a-table tbody').innerHTML=list.length?list.map(s=>{const m=marks[s.id];return `<tr>
+    <td><b>${esc(s.name)}</b></td><td>${esc(s.phone)}</td><td>${esc(s.age)}</td>
+    <td>${m?`<span class="pill ok">Present</span> <span class="mute">${esc(fmtTs(m.ts))}</span>`:'<span class="mute">—</span>'}</td>
+    <td style="text-align:right">${m?(isAdmin()?`<button class="b red sm" data-undo="${s.id}">Undo</button>`:''):`<button class="b tick sm" data-tick="${s.id}" ${se?'':'disabled'}>Tick ✔</button>`}</td></tr>`}).join(''):
+    `<tr><td colspan="5" class="empty">${students.length?'No match.':'No students yet. Admin → Students to add.'}</td></tr>`;
+}
+$('#a-sess').onchange=()=>loadMarks().catch(e=>toast(e.message,true)); $('#a-q').oninput=renderAtt;
+$('#a-table').onclick=async e=>{
+  const t=e.target.closest('button');if(!t||t.disabled)return;
+  try{
+    if(t.dataset.tick){t.disabled=true;const r=await api('attendance','POST',{student_id:+t.dataset.tick,session_id:+$('#a-sess').value});
+      toast(r.already?'Already ticked at '+r.ts:'Ticked ✔  '+r.ts); await loadMarks();}
+    if(t.dataset.undo){if(confirm('Remove this attendance tick?')){await api(`attendance?session_id=${$('#a-sess').value}&student_id=${t.dataset.undo}`,'DELETE');await loadMarks()}}
+  }catch(er){toast(er.message,true);loadMarks().catch(()=>{})}
+};
+
+/* ---------- search ---------- */
+const doSearch=debounce(async()=>{
+  const q=$('#s-q').value.trim(), out=$('#s-out');
+  if(!q){out.innerHTML='';return}
+  try{
+    const res=await api('search?q='+encodeURIComponent(q));
+    if($('#s-q').value.trim()!==q)return;
+    out.innerHTML=res.length?res.map(s=>`<div class="card">
+      <h2>${esc(s.name)} <span class="mute">· ${esc(s.phone||'no phone')}${s.age?' · age '+esc(s.age):''}</span></h2>
+      ${s.remarks?`<p class="mute">Remarks: ${esc(s.remarks)}</p>`:''}
+      <div class="stats"><div class="stat"><b>${s.present}</b>Present</div><div class="stat"><b>${s.held-s.present}</b>Absent</div><div class="stat"><b>${s.held?Math.round(100*s.present/s.held):0}%</b>Attendance</div></div>
+      <div class="tw"><table><thead><tr><th>Sunday</th><th>Status</th><th>Ticked at (timestamp)</th></tr></thead><tbody>
+      ${s.history.length?s.history.map(h=>`<tr><td>${esc(fmtDate(h.date))}${h.title?` <span class="mute">${esc(h.title)}</span>`:''}</td>
+        <td><span class="pill ${h.status==='Present'?'ok':h.status==='Absent'?'bad':'up'}">${h.status}</span></td><td>${esc(h.ts)}</td></tr>`).join(''):'<tr><td colspan="3" class="mute">No sessions scheduled yet.</td></tr>'}
+      </tbody></table></div></div>`).join(''):'<div class="card empty">No teen found.</div>';
+  }catch(e){toast(e.message,true)}
+});
+$('#s-q').oninput=doSearch;
+
+/* ---------- admin ---------- */
+async function loadAdmin(){
+  try{await loadBase();renderStudents();renderSched();const st=await api('status');$('#pin-state').textContent=st.has_pin?'Helper PIN is ON':'Helper PIN is OFF'}catch(e){toast(e.message,true)}
+}
+$('#ad-sub').onclick=e=>{const b=e.target.closest('button[data-s]');if(!b)return;
+  $$('#ad-sub button[data-s]').forEach(x=>x.classList.toggle('on',x===b));
+  ['students','sched','export','settings'].forEach(s=>$('#s-'+s).classList.toggle('hide',s!==b.dataset.s))};
+
+function renderStudents(){
+  const f=$('#st-filter').value.trim().toLowerCase(), df=f.replace(/\D/g,'');
+  const list=students.filter(s=>!f||s.name.toLowerCase().includes(f)||(df&&(s.phone||'').replace(/\D/g,'').includes(df)));
+  $('#st-table tbody').innerHTML=list.length?list.map(s=>`<tr><td><b>${esc(s.name)}</b></td><td>${esc(s.phone)}</td><td>${esc(s.age)}</td><td>${esc(s.remarks)}</td>
+    <td style="text-align:right;white-space:nowrap"><button class="b sec sm" data-edit="${s.id}">Edit</button> <button class="b red sm" data-del="${s.id}">Delete</button></td></tr>`).join(''):'<tr><td colspan="5" class="empty">No students yet.</td></tr>';
+}
+$('#st-filter').oninput=renderStudents;
+function clearStu(){editStu=null;['name','phone','age','rem'].forEach(k=>$('#st-'+k).value='');$('#st-title').textContent='Add a teen';$('#st-cancel').classList.add('hide')}
+$('#st-cancel').onclick=clearStu;
+$('#st-save').onclick=async()=>{
+  const b={name:$('#st-name').value,phone:$('#st-phone').value,age:$('#st-age').value,remarks:$('#st-rem').value};
+  try{await api(editStu?'students/'+editStu:'students',editStu?'PUT':'POST',b);toast('Saved');clearStu();await loadBase();renderStudents();$('#st-name').focus()}catch(e){toast(e.message,true)}
+};
+$('#st-table').onclick=async e=>{const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.edit){const s=students.find(x=>x.id==t.dataset.edit);editStu=s.id;$('#st-name').value=s.name;$('#st-phone').value=s.phone||'';$('#st-age').value=s.age??'';$('#st-rem').value=s.remarks||'';$('#st-title').textContent='Edit teen';$('#st-cancel').classList.remove('hide');window.scrollTo({top:0,behavior:'smooth'})}
+  if(t.dataset.del){const s=students.find(x=>x.id==t.dataset.del);if(confirm(`Delete ${s.name}? This also deletes their attendance records.`)){try{await api('students/'+s.id,'DELETE');await loadBase();renderStudents()}catch(er){toast(er.message,true)}}}
+};
+
+function renderSched(){
+  $('#sc-table tbody').innerHTML=sessions.length?sessions.map(s=>`<tr><td><b>${esc(fmtDate(s.date))}</b></td><td>${esc(s.time)}</td><td>${esc(s.title)}</td><td>${s.present}</td>
+    <td style="text-align:right;white-space:nowrap"><button class="b sec sm" data-edit="${s.id}">Edit</button> <button class="b red sm" data-del="${s.id}">Delete</button></td></tr>`).join(''):'<tr><td colspan="5" class="empty">No sessions yet.</td></tr>';
+}
+const chkSun=()=>{const v=$('#sc-date').value;$('#sc-warn').classList.toggle('hide',!v||new Date(v+'T00:00:00').getDay()===0)};
+$('#sc-date').onchange=chkSun;
+function clearSes(){editSes=null;$('#sc-date').value='';$('#sc-time').value='09:00';$('#sc-title-in').value='';$('#sc-title').textContent='Add one session';$('#sc-cancel').classList.add('hide');chkSun()}
+$('#sc-cancel').onclick=clearSes;
+$('#sc-save').onclick=async()=>{
+  const b={date:$('#sc-date').value,time:$('#sc-time').value,title:$('#sc-title-in').value};
+  try{await api(editSes?'sessions/'+editSes:'sessions',editSes?'PUT':'POST',b);toast('Session saved');clearSes();await loadBase();renderSched()}catch(e){toast(e.message,true)}
+};
+$('#g-gen').onclick=async()=>{
+  try{const r=await api('sessions/generate','POST',{start_date:$('#g-date').value,weeks:$('#g-weeks').value,time:$('#g-time').value});
+    toast(r.created+' session(s) created');await loadBase();renderSched()}catch(e){toast(e.message,true)}
+};
+$('#sc-table').onclick=async e=>{const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.edit){const s=sessions.find(x=>x.id==t.dataset.edit);editSes=s.id;$('#sc-date').value=s.date;$('#sc-time').value=s.time||'';$('#sc-title-in').value=s.title||'';$('#sc-title').textContent='Edit session';$('#sc-cancel').classList.remove('hide');chkSun();window.scrollTo({top:0,behavior:'smooth'})}
+  if(t.dataset.del){const s=sessions.find(x=>x.id==t.dataset.del);if(confirm(`Delete ${fmtDate(s.date)}? Attendance ticked for that day will be deleted too.`)){try{await api('sessions/'+s.id,'DELETE');await loadBase();renderSched()}catch(er){toast(er.message,true)}}}
+};
+
+$('#s-export').onclick=e=>{const b=e.target.closest('button[data-x]');if(b)download('export/'+b.dataset.x)};
+$('#x-one').onclick=()=>{const v=$('#x-sess').value;if(v)download('export/session?session_id='+v);else toast('No session to export',true)};
+$('#pw-save').onclick=async()=>{
+  try{const r=await api('password','POST',{old:$('#pw-old').value,new:$('#pw-new').value});setToken(r.token);toast('Password changed');$('#pw-old').value=$('#pw-new').value=''}catch(e){toast(e.message,true)}
+};
+$('#pin-save').onclick=async()=>{
+  try{const r=await api('pin','POST',{pin:$('#pin-in').value.trim()});setToken(r.token);$('#pin-in').value='';$('#pin-state').textContent=r.has_pin?'Helper PIN is ON':'Helper PIN is OFF';toast(r.has_pin?'Helper PIN saved':'Helper access turned off')}catch(e){toast(e.message,true)}
+};
+
+boot();
+</script>
+</body>
+</html>
